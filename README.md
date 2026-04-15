@@ -1,10 +1,12 @@
-# RTSP Streamer Demo
 
-Created for Anil Prajapati on 2026-04-15.
+# RTSP Streamer Web Browser
+
+By Anil Prajapati — Open Source for the World (2026-04-15)
+
 
 ## Overview
 
-This project is a production-style RTSP-to-HLS demo built with:
+RTSP Streamer Web Browser is a production-ready, open-source RTSP-to-HLS streaming engine for ASP.NET Core 8 MVC. It lets you play live RTSP camera feeds in any modern browser using HLS, with a premium dashboard UI, snapshot, and recording features. Anyone can integrate it into their own project or dashboard.
 
 - ASP.NET Core 8 MVC
 - WebSockets
@@ -15,49 +17,40 @@ This project is a production-style RTSP-to-HLS demo built with:
 
 Users can add RTSP URLs in the browser. The server starts FFmpeg, converts the RTSP source to HLS, and serves the generated `.m3u8` playlist and `.ts` segments back to the browser.
 
+
 ## What This Project Does
 
-The app solves a common browser limitation:
+Browsers cannot play `rtsp://` streams directly. This app solves that:
 
-- browsers do not directly play `rtsp://` URLs
-- FFmpeg reads the RTSP stream on the server
-- FFmpeg converts the RTSP stream to browser-friendly HLS
-- the browser plays the HLS playlist using `hls.js`
+* FFmpeg reads the RTSP stream on the server
+* FFmpeg converts it to browser-friendly HLS
+* The browser plays the HLS playlist using `hls.js`
 
-In short:
+**Flow:**
 
-`RTSP device -> FFmpeg on server -> HLS files -> browser player`
+`RTSP device → FFmpeg (server) → HLS files → browser player`
 
-## Current Status
 
-- Working with the mobile IP Webcam RTSP source you tested
-- Browser playback now prefers `hls.js` before native HLS
-- Runtime HLS assets under `wwwroot/streams` are excluded from build packaging
-- FFmpeg is configured from `appsettings.json`
-- Snapshot, recording, and clip download controls are available in the player toolbar
+## Features
 
-## Hikvision / Hikvision NVR Compatibility
+- Works with most RTSP cameras (Hikvision, NVR, IP Webcam, etc.)
+- Converts RTSP to HLS for browser playback
+- Modern dashboard UI (Bootstrap 5, compact stream cards, up to 4 per row)
+- WebSocket-based control (start/stop streams)
+- Snapshot, recording, and download controls in the player toolbar
+- Easy to integrate into any ASP.NET Core or SPA project
 
-This should generally work with Hikvision cameras and Hikvision NVR RTSP streams if:
 
-- the device exposes a valid `rtsp://` URL
-- the device is reachable from the machine running this app
-- the credentials, channel, and stream path are correct
-- FFmpeg can open the RTSP stream successfully
+## Camera Compatibility
 
-Typical Hikvision-style RTSP URLs often look like these:
+Works with most RTSP cameras and NVRs, including Hikvision. Just provide a valid `rtsp://` URL. For Hikvision, typical URLs:
 
-```text
-rtsp://username:password@device-ip:554/Streaming/Channels/101
-rtsp://username:password@device-ip:554/Streaming/Channels/102
-```
+  rtsp://username:password@device-ip:554/Streaming/Channels/101
+  rtsp://username:password@device-ip:554/Streaming/Channels/102
 
-Common notes:
+* `101` = main stream, `102` = sub-stream
+* H.264 + AAC output is recommended for browser playback
 
-- `101` is often the main stream
-- `102` is often the sub-stream
-- NVR channel paths vary by device model and NVR configuration
-- some Hikvision devices default to H.265, while browser playback is usually easier when the final HLS output is H.264 + AAC
 
 ## Project Structure
 
@@ -83,6 +76,7 @@ RtspStreamer/
 └── README.md
 ```
 
+
 ## Configuration
 
 FFmpeg is configured in:
@@ -98,6 +92,7 @@ Current demo setting:
 }
 ```
 
+
 ## Run
 
 ```powershell
@@ -107,6 +102,7 @@ dotnet run
 ```
 
 Then open the local URL shown in the terminal, add a stream card, paste an RTSP URL, and click `Play`.
+
 
 ## Demo Flow
 
@@ -121,28 +117,21 @@ Then open the local URL shown in the terminal, add a stream card, paste an RTSP 
 9. `hls.js` attaches the HLS playlist to the video element.
 10. Playback begins in the browser.
 
-## How To Integrate This In Another Developer's Code
 
-This section explains how any developer can directly reuse this RTSP streamer in another ASP.NET Core, MVC, Razor, SPA, or API-based project.
+## Integration Guide (For Any Developer)
 
-## Integration Architecture
+Any developer can directly reuse this RTSP streamer in their own ASP.NET Core, MVC, Razor, SPA, or API-based project. Here’s how:
 
-To integrate this streamer into another codebase, you need these building blocks:
 
-1. A backend service that receives stream start and stop requests.
-2. An FFmpeg process manager that converts RTSP to HLS.
-3. A static file location where HLS playlists and segments are served.
-4. A browser-side player that listens for stream state updates.
-5. A WebSocket or equivalent real-time channel between browser and server.
+### Architecture
 
-This project already contains those parts in reusable form:
+* Backend: [Services/StreamManagerService.cs](Services/StreamManagerService.cs) manages FFmpeg and streams
+* WebSocket contract: [Models/WsMessage.cs](Models/WsMessage.cs)
+* Static files: HLS output in `wwwroot/streams/`
+* Frontend: [wwwroot/js/app.js](wwwroot/js/app.js) and [wwwroot/js/components/streamCard.js](wwwroot/js/components/streamCard.js)
 
-- server lifecycle management: [Services/StreamManagerService.cs](Services/StreamManagerService.cs)
-- WebSocket message contract: [Models/WsMessage.cs](Models/WsMessage.cs)
-- app startup and static file configuration: [Program.cs](Program.cs)
-- browser player logic: [wwwroot/js/app.js](wwwroot/js/app.js)
 
-## Backend Integration Guide
+### Backend Integration
 
 If a developer wants to use this RTSP streaming engine in their own ASP.NET Core project, the easiest path is:
 
@@ -181,7 +170,8 @@ app.Map("/ws", async context =>
 6. Make sure a writable HLS output folder exists under web root, or update the service to point elsewhere.
 7. Configure FFmpeg path in app configuration.
 
-## Frontend Integration Guide
+
+### Frontend Integration
 
 A developer can integrate the browser player into any frontend stack, not only Razor views.
 
@@ -211,7 +201,8 @@ The frontend flow is:
 5. Attach the HLS source to `hls.js`.
 6. On stop, destroy the `hls.js` instance and notify the server.
 
-## WebSocket Message Contract
+
+### WebSocket Message Contract
 
 Client to server:
 
@@ -258,7 +249,8 @@ Server to client examples:
 }
 ```
 
-## Minimal Integration Example
+
+### Minimal Integration Example
 
 Any developer can replicate the playback logic in plain JavaScript like this:
 
@@ -298,7 +290,8 @@ ws.addEventListener("message", async (event) => {
 });
 ```
 
-## Reusing The Stream Service In Business Apps
+
+### Use Cases
 
 This streamer can be embedded into:
 
@@ -317,7 +310,8 @@ A developer does not need to keep the current UI. They can:
 - render the player in React, Vue, Angular, Blazor, or plain HTML
 - replace Bootstrap with their own design system
 
-## Important Integration Rules
+
+### Important Integration Rules
 
 If another developer integrates this into their own code, they should keep these safety and lifecycle rules:
 
@@ -329,7 +323,8 @@ If another developer integrates this into their own code, they should keep these
 - prefer `hls.js` on Chromium-based browsers
 - treat runtime `.m3u8` and `.ts` output as transient generated assets
 
-## Recording And Snapshot Notes
+
+### Recording And Snapshot Notes
 
 The current demo provides browser-side tools in the player toolbar:
 
@@ -339,7 +334,8 @@ The current demo provides browser-side tools in the player toolbar:
 
 These features currently operate on the rendered browser video element. If a developer wants true server-side NVR-grade recording, they should extend the backend to launch a separate FFmpeg recording output in parallel.
 
-## Troubleshooting
+
+### Troubleshooting
 
 If playback does not start:
 
@@ -351,19 +347,9 @@ If playback does not start:
 - verify that the `.m3u8` URL returns `200`
 - verify that the browser can fetch the `.ts` segments
 
-## Suggested Next Extension For Developers
 
-If another developer wants to productionize this further, the next useful additions would be:
-
-- authenticated stream ownership
-- persistent recording on the server
-- REST APIs for stream creation and listing
-- database-backed stream metadata
-- thumbnail history
-- stream health monitoring
-- retry policies for unstable cameras
-- optional H.265 to H.264 fallback rules per device vendor
+---
 
 ## Author
 
-Anil Prajapati
+This project is **by Anil Prajapati** and is open source for anyone, anywhere in the world, to use and extend. Contributions and feedback are welcome!
