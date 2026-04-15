@@ -1,0 +1,29 @@
+@* Anil Prajapati - 2026-04-15 *@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - RtspStreamer</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="app-header border-bottom">
+        <div class="container py-2 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-1">
+            <div class="d-flex flex-column">
+                <a class="navbar-brand mb-0" asp-controller="Home" asp-action="Index">RtspStreamer Demo</a>
+                <span class="author-line">By Anil Prajapati</span>
+            </div>
+            <span class="header-meta">ASP.NET Core 8 MVC + FFmpeg + HLS</span>
+        </div>
+    </header>
+
+    <main class="container py-3">
+        @RenderBody()
+    </main>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
